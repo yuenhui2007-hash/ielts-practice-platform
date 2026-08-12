@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IELTS Practice Platform</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #1f2937; line-height: 1.6; }
+    .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #4f46e5; text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { color: #6b7280; text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: #4f46e5; }
+    .main-content { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .hero { text-align: center; padding: 3rem 0; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+    .hero p { font-size: 1.2rem; color: #6b7280; }
+    .sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+    .section-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-decoration: none; color: inherit; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-top: 4px solid #4f46e5; }
+    .section-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+    .section-card.listening { border-top-color: #4f46e5; }
+    .section-card.reading { border-top-color: #059669; }
+    .section-card.writing { border-top-color: #d97706; }
+    .section-card.speaking { border-top-color: #dc2626; }
+    .section-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .section-card h2 { margin-bottom: 0.5rem; }
+    .section-card p { color: #6b7280; margin-bottom: 1rem; font-size: 0.95rem; }
+    .features-list { list-style: none; }
+    .features-list li { color: #6b7280; padding: 0.25rem 0; font-size: 0.9rem; }
+    .start-btn { color: #4f46e5; font-weight: 600; }
+    .section-card.reading .start-btn { color: #059669; }
+    .section-card.writing .start-btn { color: #d97706; }
+    .section-card.speaking .start-btn { color: #dc2626; }
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .section-page h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .section-intro { color: #6b7280; margin-bottom: 2rem; }
+    .test-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .test-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s; }
+    .test-card:hover { transform: translateY(-2px); }
+    .test-card h3 { margin-bottom: 0.5rem; }
+    .test-card p { color: #6b7280; margin-bottom: 1.5rem; font-size: 0.9rem; }
+    .btn { background: #4f46e5; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #4338ca; }
+    .btn-secondary { background: white; color: #4f46e5; border: 2px solid #4f46e5; }
+    .btn-secondary:hover { background: #4f46e5; color: white; }
+    .btn-back { background: none; border: none; color: #4f46e5; font-size: 1rem; cursor: pointer; margin-bottom: 1rem; }
+    .btn-check { margin-top: 2rem; width: 100%; font-size: 1.1rem; }
+    .test-header { margin-bottom: 2rem; }
+    .part-tabs { display: flex; gap: 0.5rem; margin-top: 1rem; }
+    .part-tab { padding: 0.75rem 1.5rem; border: 2px solid #e5e7eb; background: white; border-radius: 8px; cursor: pointer; font-weight: 500; }
+    .part-tab.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+    .questions-section { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-top: 1.5rem; }
+    .instructions { background: #f9fafb; padding: 1rem; border-radius: 8px; color: #6b7280; margin-bottom: 1.5rem; font-style: italic; }
+    .question-card { padding: 1.5rem; border: 2px solid #e5e7eb; border-radius: 8px; margin-bottom: 1rem; }
+    .question-card.correct { border-color: #059669; background: #ecfdf5; }
+    .question-card.incorrect { border-color: #dc2626; background: #fef2f2; }
+    .question-text { margin-bottom: 1rem; font-weight: 500; }
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option-label { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.75rem; border-radius: 8px; }
+    .option-label:hover { background: #f9fafb; }
+    .answer-input { width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; }
+    .answer-input:focus { outline: none; border-color: #4f46e5; }
+    .answer-feedback { margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; }
+    .explanation { color: #6b7280; font-style: italic; margin-top: 0.5rem; }
+    .results-summary { text-align: center; padding: 2rem; background: #f9fafb; border-radius: 12px; margin-top: 2rem; }
+    .passage-section { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+    .passage-text p { margin-bottom: 1rem; line-height: 1.8; color: #374151; }
+    .reading-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media (max-width: 768px) { .reading-layout { grid-template-columns: 1fr; } .nav-links { gap: 1rem; } .navbar { flex-direction: column; } }
+    .writing-container { display: flex; flex-direction: column; gap: 1.5rem; }
+    .prompt-box { background: #f9fafb; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #4f46e5; margin: 1rem 0; }
+    .essay-area { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .essay-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 2px solid #f3f4f6; }
+    .word-count { font-weight: 600; color: #6b7280; }
+    .word-count.good { color: #059669; }
+    .essay-textarea { width: 100%; padding: 1.5rem; border: none; font-size: 1rem; line-height: 1.8; resize: vertical; min-height: 400px; font-family: inherit; }
+    .tips-box { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tips-box li { padding: 0.75rem 0; border-bottom: 1px solid #f3f4f6; }
+    .sample-answer { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-top: 1rem; }
+    .sample-answer p { margin-bottom: 1rem; line-height: 1.8; }
+    .timer-section { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center; margin-bottom: 1.5rem; }
+    .timer-display { font-size: 3rem; font-weight: 700; color: #1f2937; }
+    .timer-btns { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; }
+    .btn-timer { padding: 0.75rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; }
+    .btn-start { background: #059669; color: white; }
+    .btn-stop { background: #dc2626; color: white; }
+    .cue-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 12px; margin: 1.5rem 0; }
+    .cue-topic { font-size: 1.2rem; font-weight: 600; margin: 1rem 0; }
+    .cue-points { list-style: none; }
+    .cue-points li { padding: 0.5rem 0; padding-left: 1.5rem; position: relative; }
+    .cue-points li::before { content: '•'; position: absolute; left: 0; }
+    .sample-box { margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #059669; }
+    .audio-box { background: #f9fafb; padding: 2rem; border-radius: 8px; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="#" class="logo" onclick="showPage('home')">IELTS Practice</a>
+    <div class="nav-links">
+      <a href="#" onclick="showPage('listening')">Listening</a>
+      <a href="#" onclick="showPage('reading')">Reading</a>
+      <a href="#" onclick="showPage('writing')">Writing</a>
+      <a href="#" onclick="showPage('speaking')">Speaking</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+      <div class="hero">
+        <h1>IELTS Practice Platform</h1>
+        <p>Prepare for your IELTS exam with comprehensive practice tests for all four sections</p>
+      </div>
+      <div class="sections-grid">
+        <div class="section-card listening" onclick="showPage('listening')">
+          <div class="section-icon">🎧</div>
+          <h2>Listening</h2>
+          <p>Practice with authentic IELTS listening tests including conversations, lectures, and discussions.</p>
+          <ul class="features-list">
+            <li>✓ 2 complete tests</li><li>✓ Fill-in-blank questions</li><li>✓ Multiple choice</li><li>✓ Matching exercises</li>
+          </ul>
+          <span class="start-btn">Start Practice →</span>
+        </div>
+        <div class="section-card reading" onclick="showPage('reading')">
+          <div class="section-icon">📖</div>
+          <h2>Reading</h2>
+          <p>Read academic passages and answer comprehension questions on various topics.</p>
+          <ul class="features-list">
+            <li>✓ 2 complete tests</li><li>✓ True/False/Not Given</li><li>✓ Multiple choice</li><li>✓ Matching headings</li>
+          </ul>
+          <span class="start-btn">Start Practice →</span>
+        </div>
+        <div class="section-card writing" onclick="showPage('writing')">
+          <div class="section-icon">✍️</div>
+          <h2>Writing</h2>
+          <p>Practice Task 1 (graph description) and Task 2 (essay) with sample answers.</p>
+          <ul class="features-list">
+            <li>✓ Task 1 & Task 2</li><li>✓ Sample answers included</li><li>✓ Writing tips</li><li>✓ Word count guide</li>
+          </ul>
+          <span class="start-btn">Start Practice →</span>
+        </div>
+        <div class="section-card speaking" onclick="showPage('speaking')">
+          <div class="section-icon">🎤</div>
+          <h2>Speaking</h2>
+          <p>Practice all 3 parts of the speaking test with sample questions and answers.</p>
+          <ul class="features-list">
+            <li>✓ Part 1, 2 & 3</li><li>✓ Cue card practice</li><li>✓ Sample answers</li><li>✓ Timer included</li>
+          </ul>
+          <span class="start-btn">Start Practice →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTENING PAGE -->
+    <div id="listening" class="page">
+      <div id="listening-list">
+        <h1>🎧 Listening Practice</h1>
+        <p class="section-intro">Choose a test to begin. Each test includes audio scripts and various question types.</p>
+        <div class="test-list">
+          <div class="test-card" onclick="startListening(0)">
+            <h3>Test 1: Job Application</h3>
+            <p>2 parts • 8 questions</p>
+            <button class="btn">Start Test</button>
+          </div>
+          <div class="test-card" onclick="startListening(1)">
+            <h3>Test 2: University Tour</h3>
+            <p>2 parts • 8 questions</p>
+            <button class="btn">Start Test</button>
+          </div>
+        </div>
+      </div>
+      <div id="listening-test" class="hidden">
+        <div class="test-header">
+          <button class="btn-back" onclick="backToListening()">← Back to Tests</button>
+          <h1 id="listening-title">Test Title</h1>
+          <div class="part-tabs" id="listening-tabs"></div>
+        </div>
+        <div class="audio-box">
+          <span style="font-size:2rem">🔊</span>
+          <p id="listening-script">Audio script will appear here...</p>
+        </div>
+        <div class="questions-section" id="listening-questions"></div>
+      </div>
+    </div>
+
+    <!-- READING PAGE -->
+    <div id="reading" class="page">
+      <div id="reading-list">
+        <h1>📖 Reading Practice</h1>
+        <p class="section-intro">Read academic passages and answer comprehension questions.</p>
+        <div class="test-list">
+          <div class="test-card" onclick="startReading(0)">
+            <h3>Test 1: The History of Tea</h3>
+            <p>6 questions • 5 min read</p>
+            <button class="btn">Start Test</button>
+          </div>
+          <div class="test-card" onclick="startReading(1)">
+            <h3>Test 2: Climate Change and Agriculture</h3>
+            <p>3 questions • 4 min read</p>
+            <button class="btn">Start Test</button>
+          </div>
+        </div>
+      </div>
+      <div id="reading-test" class="hidden">
+        <div class="test-header">
+          <button class="btn-back" onclick="backToReading()">← Back to Tests</button>
+          <h1 id="reading-title">Test Title</h1>
+        </div>
+        <div class="reading-layout">
+          <div class="passage-section">
+            <h3>Reading Passage</h3>
+            <div class="passage-text" id="reading-passage"></div>
+          </div>
+          <div class="questions-section" id="reading-questions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WRITING PAGE -->
+    <div id="writing" class="page">
+      <div id="writing-list">
+        <h1>✍️ Writing Practice</h1>
+        <p class="section-intro">Practice Task 1 (graph/letter) and Task 2 (essay) with sample answers.</p>
+        <div class="test-list">
+          <div class="test-card" onclick="startWriting(0)">
+            <h3>Academic Writing Task 1: Bar Chart</h3>
+            <span class="task-badge">Task 1</span>
+            <p>Describe data in a bar chart. Sample answer included.</p>
+            <button class="btn">Start Practice</button>
+          </div>
+          <div class="test-card" onclick="startWriting(1)">
+            <h3>Academic Writing Task 2: Education & Technology</h3>
+            <span class="task-badge">Task 2</span>
+            <p>Write an essay on a given topic. Sample answer included.</p>
+            <button class="btn">Start Practice</button>
+          </div>
+        </div>
+      </div>
+      <div id="writing-test" class="hidden">
+        <div class="test-header">
+          <button class="btn-back" onclick="backToWriting()">← Back to Tests</button>
+          <h1 id="writing-title">Test Title</h1>
+        </div>
+        <div class="writing-container">
+          <div class="passage-section">
+            <h3>Task Instructions</h3>
+            <div class="prompt-box" id="writing-instructions"></div>
+            <div id="writing-chart" class="hidden" style="background:#eff6ff;padding:1rem;border-radius:8px;margin-top:1rem"></div>
+          </div>
+          <div class="essay-area">
+            <div class="essay-header">
+              <span>Your Answer</span>
+              <span class="word-count" id="word-count">Words: 0</span>
+            </div>
+            <textarea class="essay-textarea" id="essay-text" placeholder="Start writing your answer here..." oninput="countWords()"></textarea>
+          </div>
+          <div class="tips-box">
+            <h3>💡 Writing Tips</h3>
+            <ul id="writing-tips"></ul>
+          </div>
+          <button class="btn btn-secondary" onclick="toggleSample()">Show Sample Answer</button>
+          <div id="sample-answer" class="sample-answer hidden">
+            <h3>Sample Answer (Band 8-9)</h3>
+            <div id="sample-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPEAKING PAGE -->
+    <div id="speaking" class="page">
+      <div id="speaking-list">
+        <h1>🎤 Speaking Practice</h1>
+        <p class="section-intro">Practice all 3 parts of the IELTS speaking test with sample questions and answers.</p>
+        <div class="test-list">
+          <div class="test-card" onclick="startSpeaking(0)">
+            <h3>Speaking Test 1: Daily Life</h3>
+            <p>3 parts • 11-14 minutes</p>
+            <button class="btn">Start Test</button>
+          </div>
+          <div class="test-card" onclick="startSpeaking(1)">
+            <h3>Speaking Test 2: Technology</h3>
+            <p>3 parts • 11-14 minutes</p>
+            <button class="btn">Start Test</button>
+          </div>
+        </div>
+      </div>
+      <div id="speaking-test" class="hidden">
+        <div class="test-header">
+          <button class="btn-back" onclick="backToSpeaking()">← Back to Tests</button>
+          <h1 id="speaking-title">Test Title</h1>
+          <div class="part-tabs" id="speaking-tabs"></div>
+        </div>
+        <div class="timer-section">
+          <div class="timer-display" id="timer">00:00</div>
+          <div class="timer-btns">
+            <button class="btn-timer btn-start" id="timer-btn" onclick="toggleTimer()">▶ Start</button>
+            <button class="btn-timer" style="background:#e5e7eb" onclick="resetTimer()">↺ Reset</button>
+          </div>
+        </div>
+        <div class="questions-section" id="speaking-content"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===================== DATA =====================
+const listeningData = [
+  {
+    title: "Test 1: Job Application",
+    script: "You will hear a conversation between a student and a hotel manager about a part-time job. First, you have some time to look at questions 1 to 5.",
+    parts: [
+      {
+        num: 1, instructions: "Complete the notes below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+        questions: [
+          { id: 1, type: "fill", text: "Job position: __________", answer: "receptionist", hint: "Position title" },
+          { id: 2, type: "fill", text: "Work hours: __________ per week", answer: "20 hours", hint: "Number of hours" },
+          { id: 3, type: "fill", text: "Pay rate: $__________ per hour", answer: "18", hint: "Hourly wage" },
+          { id: 4, type: "fill", text: "Required: __________ experience", answer: "customer service", hint: "Type of experience" },
+          { id: 5, type: "fill", text: "Start date: __________", answer: "15 June", hint: "Date" }
+        ]
+      },
+      {
+        num: 2, instructions: "Choose the correct letter, A, B, or C.",
+        questions: [
+          { id: 6, type: "choice", text: "The hotel is located:", options: ["A. Near the train station", "B. In the city center", "C. Close to the airport"], answer: "B", hint: "Location" },
+          { id: 7, type: "choice", text: "The manager suggests the applicant should:", options: ["A. Call back tomorrow", "B. Send an email", "C. Come for an interview"], answer: "C", hint: "Next step" },
+          { id: 8, type: "choice", text: "The uniform provided is:", options: ["A. A black suit", "B. A white shirt and black trousers", "C. Casual clothes"], answer: "B", hint: "Dress code" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Test 2: University Tour",
+    script: "You will hear a tour guide talking to new students about the university campus.",
+    parts: [
+      {
+        num: 1, instructions: "Complete the table below. Write NO MORE THAN TWO WORDS for each answer.",
+        questions: [
+          { id: 1, type: "fill", text: "Library opening hours: __________", answer: "8am to 10pm", hint: "Time" },
+          { id: 2, type: "fill", text: "Student ID required for: __________", answer: "book borrowing", hint: "Activity" },
+          { id: 3, type: "fill", text: "Cafeteria location: __________ floor", answer: "ground", hint: "Floor level" },
+          { id: 4, type: "fill", text: "Gym membership cost: $__________", answer: "50", hint: "Price per semester" }
+        ]
+      },
+      {
+        num: 2, instructions: "Label the map below. Write the correct letter A-G next to questions 5-8.",
+        questions: [
+          { id: 5, type: "fill", text: "Science Building: __________", answer: "C", hint: "Main academic building" },
+          { id: 6, type: "fill", text: "Student Accommodation: __________", answer: "E", hint: "Living quarters" },
+          { id: 7, type: "fill", text: "Sports Center: __________", answer: "G", hint: "Athletic facilities" },
+          { id: 8, type: "fill", text: "Medical Center: __________", answer: "A", hint: "Health services" }
+        ]
+      }
+    ]
+  }
+];
+
+const readingData = [
+  {
+    title: "Test 1: The History of Tea",
+    passage: `Tea is one of the most widely consumed beverages in the world, second only to water. The story of tea begins in China, where, according to legend, Emperor Shen Nung discovered it in 2737 BC when leaves from a wild tree blew into his pot of boiling water. The emperor was intrigued by the pleasant aroma and refreshing taste of the resulting brew.
+
+The cultivation and drinking of tea spread throughout China during the Tang Dynasty (618-907 AD). It was during this period that tea became China's national drink and the beverage we recognize today began to take shape. The Tang Dynasty also saw the publication of the first known monograph on tea, "The Classic of Tea" by Lu Yu, which detailed the cultivation, processing, and preparation of tea.
+
+Tea reached Japan in the 9th century when Buddhist monks brought tea seeds back from China. The Japanese tea ceremony, known as "chanoyu," developed as a spiritual and aesthetic practice, emphasizing harmony, respect, purity, and tranquility. Unlike in China, where tea was often consumed informally, the Japanese transformed tea drinking into a highly ritualized art form.
+
+Europeans were introduced to tea in the 16th century by Portuguese priests and merchants who had traveled to the East. However, it was the Dutch who first imported tea commercially to Europe in 1610. Tea quickly became fashionable among the wealthy classes in Amsterdam, and from there, its popularity spread to France, Germany, and eventually England.
+
+In England, tea initially remained an expensive import reserved for the upper classes. Catherine of Braganza, the Portuguese wife of King Charles II, is credited with making tea fashionable at the English court in the 1660s. The marriage of Charles and Catherine also included the Portuguese territories of Bombay and Tangier as part of Catherine's dowry, which gave England strategic trading posts that facilitated the tea trade.
+
+The British East India Company played a crucial role in expanding tea consumption. By the 18th century, tea had become Britain's most popular beverage, and tea imports accounted for a significant portion of the company's profits. The demand for tea was so great that it led to trade imbalances, as Britain had few goods that China wanted in exchange. This trade deficit contributed to the Opium Wars of the 19th century.
+
+Today, tea is grown in over 60 countries, with China, India, Kenya, and Sri Lanka being the largest producers. The global tea industry is worth billions of dollars, and tea culture continues to evolve, from traditional ceremonies to modern bubble tea shops. Despite these changes, the fundamental appeal of tea remains unchanged: a simple, comforting beverage that brings people together.`,
+    questions: [
+      { id: 1, type: "tfng", text: "According to legend, Emperor Shen Nung intentionally added tea leaves to his water.", answer: "FALSE", explanation: "The passage states leaves 'blew into his pot' — it was accidental, not intentional." },
+      { id: 2, type: "tfng", text: "The Tang Dynasty was when tea first became popular in China.", answer: "TRUE", explanation: "The passage states 'tea became China's national drink' during the Tang Dynasty." },
+      { id: 3, type: "tfng", text: "The Japanese tea ceremony focuses primarily on the health benefits of tea.", answer: "FALSE", explanation: "The ceremony emphasizes 'harmony, respect, purity, and tranquility' — spiritual and aesthetic, not health." },
+      { id: 4, type: "choice", text: "Who first imported tea commercially to Europe?", options: ["A. The Portuguese", "B. The Dutch", "C. The English", "D. The French"], answer: "B", explanation: "The passage states 'it was the Dutch who first imported tea commercially to Europe in 1610.'" },
+      { id: 5, type: "fill", text: "Catherine of Braganza was from __________.", answer: "Portugal", explanation: "The passage describes her as 'the Portuguese wife of King Charles II.'" },
+      { id: 6, type: "fill", text: "Which paragraph contains information about the spread of tea to Europe? Answer: __________", answer: "Paragraph D", explanation: "Paragraph D discusses Europeans being introduced to tea and its spread." }
+    ]
+  },
+  {
+    title: "Test 2: Climate Change and Agriculture",
+    passage: `Climate change poses one of the greatest threats to global food security in the 21st century. Rising temperatures, changing precipitation patterns, and increased frequency of extreme weather events are already affecting agricultural production worldwide. Scientists predict that if current trends continue, global crop yields could decline by 10-25% by 2050, potentially leading to food shortages and increased prices.
+
+The effects of climate change on agriculture vary significantly by region. In tropical and subtropical areas, higher temperatures are already reducing yields of major crops such as wheat, rice, and maize. These regions, which include many developing countries in Africa and South Asia, are particularly vulnerable because they lack the resources to adapt to changing conditions. Subsistence farmers, who make up a large portion of the agricultural workforce in these areas, are especially at risk.
+
+In contrast, some temperate regions may initially benefit from longer growing seasons and increased atmospheric carbon dioxide, which can enhance photosynthesis in certain crops. However, these benefits are likely to be temporary and outweighed by negative impacts such as increased pest pressure, water scarcity, and soil degradation.
+
+Adaptation strategies are crucial for maintaining food security. These include developing heat-resistant crop varieties, improving irrigation systems, diversifying agricultural systems, and implementing precision agriculture techniques.
+
+International cooperation is essential for addressing the challenges of climate change and agriculture. The Paris Agreement on climate change includes provisions for supporting developing countries in their adaptation efforts. Additionally, organizations such as the Food and Agriculture Organization (FAO) of the United Nations are working to promote sustainable agricultural practices and help farmers adapt to changing conditions.
+
+Ultimately, the future of agriculture depends on our ability to both mitigate climate change through reducing greenhouse gas emissions and adapt to the changes that are already occurring. This will require coordinated action from governments, businesses, and individuals around the world.`,
+    questions: [
+      { id: 1, type: "tfng", text: "All regions of the world will experience reduced crop yields due to climate change.", answer: "FALSE", explanation: "The passage states some temperate regions 'may initially benefit from longer growing seasons.'" },
+      { id: 2, type: "choice", text: "Which group is described as especially at risk from climate change effects on agriculture?", options: ["A. Commercial farmers in Europe", "B. Subsistence farmers in developing countries", "C. Agricultural researchers", "D. Food distributors"], answer: "B", explanation: "The passage states 'Subsistence farmers... are especially at risk.'" },
+      { id: 3, type: "fill", text: "The Paris Agreement includes support for developing countries' __________ efforts.", answer: "adaptation", explanation: "The passage mentions 'supporting developing countries in their adaptation efforts.'" }
+    ]
+  }
+];
+
+const writingData = [
+  {
+    title: "Academic Writing Task 1: Bar Chart",
+    taskType: "Task 1",
+    instructions: "You should spend about 20 minutes on this task. The chart below shows the number of men and women in further education in Britain in three periods and whether they were studying full-time or part-time. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
+    chart: "Bar chart data: 1970/71 - Men FT: 1000, Men PT: 100, Women FT: 700, Women PT: 50; 1980/81 - Men FT: 900, Men PT: 200, Women FT: 800, Women PT: 200; 1990/91 - Men FT: 800, Men PT: 300, Women FT: 1100, Women PT: 500",
+    sampleAnswer: `The bar chart illustrates the number of males and females in further education in Britain across three time periods (1970/71, 1980/81, and 1990/91), divided into full-time and part-time study.
+
+Overall, there was a significant increase in the total number of students in further education over the period, with a notable shift from male-dominated to female-dominated enrollment. Part-time education saw the most dramatic growth, particularly among women.
+
+In 1970/71, men outnumbered women in all categories. The highest figure was for men studying full-time, at approximately 1,000, compared to around 700 women in the same category. Part-time numbers were considerably lower, with only about 100 men and 50 women.
+
+By 1980/81, the gap had narrowed. While full-time male students decreased slightly to around 900, female full-time students rose to about 800. Part-time study became more popular for both genders, reaching 200 for each.
+
+The trend reversed completely by 1990/91. Women studying full-time increased to approximately 1,100, surpassing men's 800. The most striking change was in part-time study, where women reached about 500, significantly more than men's 300.`,
+    tips: [
+      "Use a clear structure: Introduction, Overview, Body paragraphs",
+      "Include specific data points to support your descriptions",
+      "Use comparative language: 'significantly more than', 'considerably lower'",
+      "Avoid giving opinions — only describe what you see"
+    ]
+  },
+  {
+    title: "Academic Writing Task 2: Education & Technology",
+    taskType: "Task 2",
+    instructions: "You should spend about 40 minutes on this task. Write about the following topic: In many countries, traditional foods are being replaced by international fast food. This is having a negative effect on families and communities. To what extent do you agree or disagree? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.",
+    sampleAnswer: `The proliferation of international fast food chains in countries around the world has sparked debate about their impact on families and communities. While some argue that this trend is detrimental, I strongly agree that the replacement of traditional foods with fast food has negative consequences for family bonds and community structures.
+
+Firstly, traditional meals often serve as important social occasions for families. In many cultures, preparing and sharing home-cooked food is a time for family members to connect, communicate, and strengthen their relationships. When families opt for fast food instead, they miss these valuable opportunities for interaction.
+
+Moreover, traditional cooking knowledge is typically passed down through generations, creating a sense of continuity and cultural identity. The decline in traditional food preparation threatens this intergenerational transfer of knowledge and skills.
+
+At the community level, traditional food markets and local restaurants often serve as social hubs where neighbors meet and interact. The replacement of these establishments with international fast food chains can erode community cohesion.
+
+In conclusion, while fast food offers convenience, its replacement of traditional foods poses significant risks to family relationships and community structures. Governments and communities should take steps to preserve culinary traditions and promote the social benefits of shared meals.`,
+    tips: [
+      "State your position clearly in the introduction",
+      "Use topic sentences to introduce each paragraph",
+      "Support arguments with specific examples",
+      "Conclude by summarizing your main points",
+      "Aim for 250-300 words minimum"
+    ]
+  }
+];
+
+const speakingData = [
+  {
+    title: "Speaking Test 1: Daily Life",
+    parts: [
+      {
+        num: 1, title: "Introduction & Interview", duration: "4-5 minutes",
+        instructions: "The examiner will ask you general questions about yourself and a range of familiar topics.",
+        questions: [
+          "Can you tell me your full name, please?",
+          "Where are you from?",
+          "Do you work or are you a student?",
+          "What do you like about your hometown?",
+          "Do you enjoy cooking? Why or why not?",
+          "What kind of food do you prefer?",
+          "How do you usually spend your weekends?",
+          "Do you prefer to spend time alone or with others?"
+        ],
+        sampleAnswers: [
+          "My full name is [Your Name].",
+          "I'm from [City, Country].",
+          "I currently work as a / I'm a student at...",
+          "What I really like about my hometown is the friendly community and the beautiful parks.",
+          "Yes, I do enjoy cooking. I find it quite relaxing, and I love experimenting with different flavors.",
+          "I prefer healthy food, especially dishes with lots of vegetables and lean protein.",
+          "On weekends, I usually meet friends for coffee, go for a walk in the park, or catch up on reading.",
+          "It depends on my mood. Sometimes I need alone time to recharge, but I also enjoy socializing with friends."
+        ]
+      },
+      {
+        num: 2, title: "Individual Long Turn (Cue Card)", duration: "3-4 minutes",
+        instructions: "You will be given a topic card. You have 1 minute to prepare and should speak for 1-2 minutes.",
+        cueCard: {
+          topic: "Describe a place you have visited that had a positive impact on you.",
+          points: ["Where the place is", "When you visited it", "What you did there", "Explain why it had a positive impact on you"]
+        },
+        sampleAnswer: `I'd like to talk about a trip I took to Kyoto, Japan, last spring. Kyoto is a city famous for its traditional temples, beautiful gardens, and historic districts. I visited in April during cherry blossom season, which made the experience even more magical. During my visit, I explored several ancient temples, participated in a traditional tea ceremony, and walked through the famous Arashiyama Bamboo Grove. This trip had a profound positive impact on me because it taught me the value of mindfulness and simplicity.`
+      },
+      {
+        num: 3, title: "Two-Way Discussion", duration: "4-5 minutes",
+        instructions: "The examiner will ask you further questions connected to the topic in Part 2.",
+        questions: [
+          "Do you think traveling is important for personal development?",
+          "How has tourism changed in your country over the years?",
+          "What are the negative impacts of tourism on local communities?",
+          "Should governments encourage or restrict tourism?",
+          "How do you think travel will change in the future?"
+        ],
+        sampleAnswers: [
+          "Absolutely. Traveling exposes us to different cultures, perspectives, and ways of life, which broadens our understanding of the world.",
+          "Tourism has grown significantly. More international visitors are coming, and there's been development of infrastructure.",
+          "Tourism can lead to overcrowding, increased prices for locals, environmental damage, and sometimes a loss of cultural authenticity.",
+          "I think governments should encourage sustainable tourism that benefits both visitors and local communities.",
+          "I believe we'll see more eco-tourism and virtual travel options. Technology might allow people to experience destinations remotely."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Speaking Test 2: Technology",
+    parts: [
+      {
+        num: 1, title: "Introduction & Interview", duration: "4-5 minutes",
+        instructions: "The examiner will ask you general questions about yourself and familiar topics.",
+        questions: [
+          "Do you use technology every day?",
+          "What devices do you use most often?",
+          "How has technology changed the way you communicate?",
+          "Do you think people spend too much time on their phones?",
+          "What technology do you think will be important in the future?"
+        ],
+        sampleAnswers: [
+          "Yes, absolutely. I use technology from the moment I wake up until I go to bed.",
+          "My smartphone and laptop are my most-used devices. I rely on them for work, communication, and entertainment.",
+          "Technology has made communication instant and global. I can video call family across the world in seconds.",
+          "In many cases, yes. I think people, especially young people, are often addicted to their phones.",
+          "I believe artificial intelligence and renewable energy technology will be crucial for solving future challenges."
+        ]
+      },
+      {
+        num: 2, title: "Individual Long Turn (Cue Card)", duration: "3-4 minutes",
+        instructions: "You will be given a topic card. You have 1 minute to prepare and should speak for 1-2 minutes.",
+        cueCard: {
+          topic: "Describe a piece of technology you find useful.",
+          points: ["What the technology is", "What you use it for", "How long you have been using it", "Explain why you find it useful"]
+        },
+        sampleAnswer: `I'd like to talk about my noise-canceling headphones, which I consider one of the most useful pieces of technology I own. I use them primarily for work and study, as they help me concentrate in noisy environments. I've been using them for about two years now. What makes them so useful is their ability to block out distracting background noise, which significantly improves my productivity.`
+      },
+      {
+        num: 3, title: "Two-Way Discussion", duration: "4-5 minutes",
+        instructions: "The examiner will ask further questions connected to the topic in Part 2.",
+        questions: [
+          "How has technology affected relationships between people?",
+          "Do you think older people struggle with new technology? Why?",
+          "Should children be taught about technology from a young age?",
+          "What are the risks of relying too heavily on technology?",
+          "How can we ensure technology benefits everyone in society?"
+        ],
+        sampleAnswers: [
+          "Technology has both connected and isolated people. While we can communicate globally, face-to-face interaction has decreased.",
+          "Some do, because technology evolves rapidly and interfaces aren't always intuitive for those who didn't grow up with it.",
+          "Yes, but with balance. Digital literacy is essential, but children also need offline skills and experiences.",
+          "Risks include privacy concerns, job displacement, reduced critical thinking, and potential addiction.",
+          "Governments and companies should invest in digital education and ensure affordable access for all socioeconomic groups."
+        ]
+      }
+    ]
+  }
+];
+
+// ===================== NAVIGATION =====================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===================== LISTENING =====================
+let currentListening = null, currentListeningPart = 0, listeningAnswers = {}, listeningShowResults = false;
+
+function startListening(index) {
+  currentListening = listeningData[index];
+  currentListeningPart = 0;
+  listeningAnswers = {};
+  listeningShowResults = false;
+  document.getElementById('listening-list').classList.add('hidden');
+  document.getElementById('listening-test').classList.remove('hidden');
+  document.getElementById('listening-title').textContent = currentListening.title;
+  document.getElementById('listening-script').textContent = currentListening.script;
+  renderListeningTabs();
+  renderListeningPart();
+}
+
+function backToListening() {
+  document.getElementById('listening-list').classList.remove('hidden');
+  document.getElementById('listening-test').classList.add('hidden');
+}
+
+function renderListeningTabs() {
+  const tabs = document.getElementById('listening-tabs');
+  tabs.innerHTML = currentListening.parts.map((p, i) =>
+    `<button class="part-tab ${i === currentListeningPart ? 'active' : ''}" onclick="changeListeningPart(${i})">Part ${p.num}</button>`
+  ).join('');
+}
+
+function changeListeningPart(index) {
+  currentListeningPart = index;
+  listeningShowResults = false;
+  renderListeningTabs();
+  renderListeningPart();
+}
+
+function renderListeningPart() {
+  const part = currentListening.parts[currentListeningPart];
+  const container = document.getElementById('listening-questions');
+  let html = `<h3>Part ${part.num}</h3><div class="instructions">${part.instructions}</div>`;
+  
+  part.questions.forEach(q => {
+    const isCorrect = listeningShowResults && listeningAnswers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim();
+    const isIncorrect = listeningShowResults && !isCorrect && listeningAnswers[q.id];
+    html += `<div class="question-card ${isCorrect ? 'correct' : ''} ${isIncorrect ? 'incorrect' : ''}">`;
+    html += `<p class="question-text"><strong>Question ${q.id}:</strong> ${q.text}</p>`;
+    
+    if (q.type === 'choice') {
+      html += `<div class="options">`;
+      q.options.forEach(opt => {
+        html += `<label class="option-label"><input type="radio" name="l-${q.id}" value="${opt.charAt(0)}" ${listeningAnswers[q.id] === opt.charAt(0) ? 'checked' : ''} onchange="listeningAnswers[${q.id}] = this.value" ${listeningShowResults ? 'disabled' : ''}> ${opt}</label>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<input type="text" class="answer-input" placeholder="Your answer..." value="${listeningAnswers[q.id] || ''}" onchange="listeningAnswers[${q.id}] = this.value" ${listeningShowResults ? 'disabled' : ''}>`;
+    }
+    
+    if (listeningShowResults) {
+      html += `<div class="answer-feedback"><p>Your answer: <strong>${listeningAnswers[q.id] || 'No answer'}</strong></p><p>Correct answer: <strong>${q.answer}</strong></p><p class="hint">💡 ${q.hint}</p></div>`;
+    }
+    html += `</div>`;
+  });
+  
+  if (!listeningShowResults) {
+    html += `<button class="btn btn-check" onclick="checkListening()">Check Answers</button>`;
+  } else {
+    const score = part.questions.filter(q => listeningAnswers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim()).length;
+    html += `<div class="results-summary"><h3>Score: ${score} / ${part.questions.length}</h3><button class="btn btn-secondary" onclick="listeningAnswers = {}; listeningShowResults = false; renderListeningPart();">Try Again</button></div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+function checkListening() {
+  listeningShowResults = true;
+  renderListeningPart();
+}
+
+// ===================== READING =====================
+let currentReading = null, readingAnswers = {}, readingShowResults = false;
+
+function startReading(index) {
+  currentReading = readingData[index];
+  readingAnswers = {};
+  readingShowResults = false;
+  document.getElementById('reading-list').classList.add('hidden');
+  document.getElementById('reading-test').classList.remove('hidden');
+  document.getElementById('reading-title').textContent = currentReading.title;
+  document.getElementById('reading-passage').innerHTML = currentReading.passage.split('\n\n').map(p => `<p>${p}</p>`).join('');
+  renderReadingQuestions();
+}
+
+function backToReading() {
+  document.getElementById('reading-list').classList.remove('hidden');
+  document.getElementById('reading-test').classList.add('hidden');
+}
+
+function renderReadingQuestions() {
+  const container = document.getElementById('reading-questions');
+  let html = `<h3>Questions</h3>`;
+  
+  currentReading.questions.forEach(q => {
+    const isCorrect = readingShowResults && readingAnswers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim();
+    const isIncorrect = readingShowResults && !isCorrect && readingAnswers[q.id];
+    html += `<div class="question-card ${isCorrect ? 'correct' : ''} ${isIncorrect ? 'incorrect' : ''}">`;
+    html += `<p class="question-text"><strong>Question ${q.id}:</strong> ${q.text}</p>`;
+    
+    if (q.type === 'choice') {
+      html += `<div class="options">`;
+      q.options.forEach(opt => {
+        html += `<label class="option-label"><input type="radio" name="r-${q.id}" value="${opt.charAt(0)}" ${readingAnswers[q.id] === opt.charAt(0) ? 'checked' : ''} onchange="readingAnswers[${q.id}] = this.value" ${readingShowResults ? 'disabled' : ''}> ${opt}</label>`;
+      });
+      html += `</div>`;
+    } else if (q.type === 'tfng') {
+      html += `<div class="options">`;
+      ['TRUE', 'FALSE', 'NOT GIVEN'].forEach(opt => {
+        html += `<label class="option-label"><input type="radio" name="r-${q.id}" value="${opt}" ${readingAnswers[q.id] === opt ? 'checked' : ''} onchange="readingAnswers[${q.id}] = this.value" ${readingShowResults ? 'disabled' : ''}> ${opt}</label>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<input type="text" class="answer-input" placeholder="Your answer..." value="${readingAnswers[q.id] || ''}" onchange="readingAnswers[${q.id}] = this.value" ${readingShowResults ? 'disabled' : ''}>`;
+    }
+    
+    if (readingShowResults) {
+      html += `<div class="answer-feedback"><p>Your answer: <strong>${readingAnswers[q.id] || 'No answer'}</strong></p><p>Correct answer: <strong>${q.answer}</strong></p><p class="explanation">💡 ${q.explanation}</p></div>`;
+    }
+    html += `</div>`;
+  });
+  
+  if (!readingShowResults) {
+    html += `<button class="btn btn-check" onclick="checkReading()">Check Answers</button>`;
+  } else {
+    const score = currentReading.questions.filter(q => readingAnswers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim()).length;
+    html += `<div class="results-summary"><h3>Score: ${score} / ${currentReading.questions.length}</h3><button class="btn btn-secondary" onclick="readingAnswers = {}; readingShowResults = false; renderReadingQuestions();">Try Again</button></div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+function checkReading() {
+  readingShowResults = true;
+  renderReadingQuestions();
+}
+
+// ===================== WRITING =====================
+let currentWriting = null;
+
+function startWriting(index) {
+  currentWriting = writingData[index];
+  document.getElementById('writing-list').classList.add('hidden');
+  document.getElementById('writing-test').classList.remove('hidden');
+  document.getElementById('writing-title').textContent = currentWriting.title;
+  document.getElementById('writing-instructions').textContent = currentWriting.instructions;
+  
+  const chartDiv = document.getElementById('writing-chart');
+  if (currentWriting.chart) {
+    chartDiv.textContent = currentWriting.chart;
+    chartDiv.classList.remove('hidden');
+  } else {
+    chartDiv.classList.add('hidden');
+  }
+  
+  document.getElementById('essay-text').value = '';
+  document.getElementById('word-count').textContent = 'Words: 0';
+  document.getElementById('word-count').classList.remove('good');
+  document.getElementById('sample-answer').classList.add('hidden');
+  
+  document.getElementById('writing-tips').innerHTML = currentWriting.tips.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('sample-text').innerHTML = currentWriting.sampleAnswer.split('\n\n').map(p => `<p>${p}</p>`).join('');
+}
+
+function backToWriting() {
+  document.getElementById('writing-list').classList.remove('hidden');
+  document.getElementById('writing-test').classList.add('hidden');
+}
+
+function countWords() {
+  const text = document.getElementById('essay-text').value;
+  const count = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+  const wc = document.getElementById('word-count');
+  wc.textContent = `Words: ${count}`;
+  const min = currentWriting?.taskType === 'Task 1' ? 150 : 250;
+  if (count >= min) wc.classList.add('good');
+  else wc.classList.remove('good');
+}
+
+function toggleSample() {
+  document.getElementById('sample-answer').classList.toggle('hidden');
+}
+
+// ===================== SPEAKING =====================
+let currentSpeaking = null, currentSpeakingPart = 0, timerInterval = null, timerSeconds = 0, timerRunning = false;
+
+function startSpeaking(index) {
+  currentSpeaking = speakingData[index];
+  currentSpeakingPart = 0;
+  timerSeconds = 0;
+  timerRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('speaking-list').classList.add('hidden');
+  document.getElementById('speaking-test').classList.remove('hidden');
+  document.getElementById('speaking-title').textContent = currentSpeaking.title;
+  updateTimerDisplay();
+  renderSpeakingTabs();
+  renderSpeakingPart();
+}
+
+function backToSpeaking() {
+  clearInterval(timerInterval);
+  document.getElementById('speaking-list').classList.remove('hidden');
+  document.getElementById('speaking-test').classList.add('hidden');
+}
+
+function renderSpeakingTabs() {
+  const tabs = document.getElementById('speaking-tabs');
+  tabs.innerHTML = currentSpeaking.parts.map((p, i) =>
+    `<button class="part-tab ${i === currentSpeakingPart ? 'active' : ''}" onclick="changeSpeakingPart(${i})">Part ${p.num}</button>`
+  ).join('');
+}
+
+function changeSpeakingPart(index) {
+  currentSpeakingPart = index;
+  renderSpeakingTabs();
+  renderSpeakingPart();
+}
+
+function renderSpeakingPart() {
+  const part = currentSpeaking.parts[currentSpeakingPart];
+  const container = document.getElementById('speaking-content');
+  let html = `<h3>Part ${part.num}: ${part.title}</h3><div class="instructions">${part.instructions}</div>`;
+  
+  if (part.cueCard) {
+    html += `<div class="cue-card"><h4>📝 Cue Card</h4><p class="cue-topic">${part.cueCard.topic}</p><ul class="cue-points">${part.cueCard.points.map(p => `<li>${p}</li>`).join('')}</ul><p class="cue-note">You have 1 minute to prepare. Speak for 1-2 minutes.</p></div>`;
+  }
+  
+  if (part.questions) {
+    html += `<div class="questions-list">`;
+    part.questions.forEach((q, i) => {
+      html += `<div class="question-item"><p class="question-text">${i + 1}. ${q}</p></div>`;
+    });
+    html += `</div>`;
+  }
+  
+  if (part.sampleAnswer) {
+    html += `<button class="btn btn-secondary" onclick="this.nextElementSibling.classList.toggle('hidden')">Show Sample Answer</button>`;
+    html += `<div class="sample-answer hidden"><h4>Sample Answer (Band 8-9)</h4><div class="sample-text">${part.sampleAnswer.split('\n').map(p => `<p>${p}</p>`).join('')}</div></div>`;
+  }
+  
+  if (part.sampleAnswers) {
+    html += `<button class="btn btn-secondary" onclick="this.nextElementSibling.classList.toggle('hidden')">Show Sample Answers</button>`;
+    html += `<div class="hidden">`;
+    part.questions.forEach((q, i) => {
+      html += `<div class="sample-box"><p><strong>Q${i + 1}:</strong> ${part.sampleAnswers[i]}</p></div>`;
+    });
+    html += `</div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+function toggleTimer() {
+  timerRunning = !timerRunning;
+  const btn = document.getElementById('timer-btn');
+  if (timerRunning) {
+    btn.textContent = '⏸ Pause';
+    btn.className = 'btn-timer btn-stop';
+    timerInterval = setInterval(() => { timerSeconds++; updateTimerDisplay(); }, 1000);
+  } else {
+    btn.textContent = '▶ Start';
+    btn.className = 'btn-timer btn-start';
+    clearInterval(timerInterval);
+  }
+}
+
+function resetTimer() {
+  timerRunning = false;
+  timerSeconds = 0;
+  clearInterval(timerInterval);
+  document.getElementById('timer-btn').textContent = '▶ Start';
+  document.getElementById('timer-btn').className = 'btn-timer btn-start';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const secs = (timerSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('timer').textContent = `${mins}:${secs}`;
+}
+</script>
+</body>
+</html>
